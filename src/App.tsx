@@ -182,6 +182,9 @@ function Dashboard({ drivers, rentals, payments, expenses, totals, totalDebt, al
     const paid = dp.reduce((a: number, x: Payment) => a + Number(x.amount || 0), 0);
     return { ...d, hours: dr.reduce((a: number, x: Rental) => a + Number(x.hours || 0), 0), due, paid, debt: Math.max(0, due - paid) };
   });
+  const cashIncome = payments.filter((p: Payment) => (p.payment_method || '').toLowerCase().includes('efectivo')).reduce((sum: number, p: Payment) => sum + Number(p.amount || 0), 0);
+  const transferIncome = payments.filter((p: Payment) => (p.payment_method || '').toLowerCase().includes('transferencia')).reduce((sum: number, p: Payment) => sum + Number(p.amount || 0), 0);
+  const otherIncome = payments.filter((p: Payment) => !['efectivo','transferencia'].some(method => (p.payment_method || '').toLowerCase().includes(method))).reduce((sum: number, p: Payment) => sum + Number(p.amount || 0), 0);
   const periodLabels: Record<Period, string> = { today: 'Hoy', week: 'Esta semana', month: 'Este mes', all: 'Todo' };
   return <><div className="welcome-row"><div><h2>Panel general</h2><p>Un vistazo a la actividad de tu vehículo.</p></div><div className="period-switch">{(['today','week','month','all'] as Period[]).map(p => <button key={p} className={period === p ? 'selected' : ''} onClick={() => setPeriod(p)}>{periodLabels[p]}</button>)}</div></div>
     <div className="metric-grid">
@@ -191,6 +194,14 @@ function Dashboard({ drivers, rentals, payments, expenses, totals, totalDebt, al
       <Metric title="Deuda pendiente" value={money(totalDebt)} detail="Saldo acumulado de conductores" icon={CreditCard} tone="blue"/>
     </div>
     <div className="summary-strip"><div><span>Horas alquiladas · {periodLabels[period]}</span><strong>{totals.hours.toLocaleString('es-AR', { maximumFractionDigits: 1 })} h</strong></div><div><span>Resultado de caja · {periodLabels[period]}</span><strong className={totals.collected - totals.spent >= 0 ? 'positive' : 'negative'}>{money(totals.collected - totals.spent)}</strong><small>Cobros reales menos gastos</small></div><div><span>Resultado devengado</span><strong>{money(totals.accrued - totals.spent)}</strong><small>Alquileres generados menos gastos</small></div></div>
+    <div className="payment-breakdown">
+      <div className="payment-breakdown-heading"><h3>Detalle de cobros</h3><span>{periodLabels[period]}</span></div>
+      <div className="payment-breakdown-grid">
+        <div className="payment-method-card cash"><span>Ingresos en efectivo</span><strong>{money(cashIncome)}</strong></div>
+        <div className="payment-method-card transfer"><span>Ingresos por transferencia</span><strong>{money(transferIncome)}</strong></div>
+        <div className="payment-method-card other"><span>Otros medios de pago</span><strong>{money(otherIncome)}</strong></div>
+      </div>
+    </div>
     <div className="section-heading"><div><h3>Rendimiento por conductor</h3><p>Saldo histórico de cada cuenta corriente.</p></div><button className="text-button" onClick={() => onNavigate('accounts')}>Ver cuentas <ChevronRight size={15}/></button></div>
     <div className="driver-card-grid">{driverStats.length ? driverStats.map((d: any, i: number) => <div className="driver-summary-card" key={d.id}><div className="driver-card-top"><div className={`driver-avatar avatar-${i % 2}`}>{d.name.slice(0,1).toUpperCase()}</div><div className="driver-name"><b>{d.name}</b><span>Conductor activo</span></div><span className={`debt-pill ${d.debt > 0 ? 'owing' : 'clear'}`}>{d.debt > 0 ? 'Con deuda' : 'Al día'}</span></div><div className="driver-numbers"><div><span>Horas</span><b>{d.hours.toFixed(1)} h</b></div><div><span>Ingreso generado</span><b>{money(d.due)}</b></div><div><span>Pagado</span><b>{money(d.paid)}</b></div></div><div className="driver-balance"><span>Deuda pendiente</span><strong>{money(d.debt)}</strong></div></div>) : <EmptyState text="Todavía no hay conductores cargados." action="Agregar conductor" onClick={() => onNavigate('drivers')}/>}</div>
     <div className="section-heading"><div><h3>Actividad reciente</h3><p>Últimos movimientos registrados.</p></div><button className="text-button" onClick={() => onNavigate('rentals')}>Ver registros <ChevronRight size={15}/></button></div>
