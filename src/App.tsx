@@ -185,9 +185,9 @@ function Dashboard({ drivers, rentals, payments, expenses, totals, totalDebt, al
   const periodLabels: Record<Period, string> = { today: 'Hoy', week: 'Esta semana', month: 'Este mes', all: 'Todo' };
   return <><div className="welcome-row"><div><h2>Panel general</h2><p>Un vistazo a la actividad de tu vehículo.</p></div><div className="period-switch">{(['today','week','month','all'] as Period[]).map(p => <button key={p} className={period === p ? 'selected' : ''} onClick={() => setPeriod(p)}>{periodLabels[p]}</button>)}</div></div>
     <div className="metric-grid">
-      <Metric title="Ingresos generados" value={money(totals.accrued)} detail="Alquileres registrados" icon={CircleDollarSign} tone="blue"/>
+      <Metric title="Ingresos generados" value={money(totals.accrued)} detail="Alquileres registrados" icon={CircleDollarSign} tone="green"/>
       <Metric title="Cobros recibidos" value={money(totals.collected)} detail="Pagos efectivamente cobrados" icon={Wallet} tone="green"/>
-      <Metric title="Gastos del vehículo" value={money(totals.spent)} detail="Gastos registrados" icon={Receipt} tone="orange"/>
+      <Metric title="Gastos del vehículo" value={money(totals.spent)} detail="Gastos registrados" icon={Receipt} tone="red"/>
       <Metric title="Deuda pendiente" value={money(totalDebt)} detail="Saldo acumulado de conductores" icon={CreditCard} tone="red"/>
     </div>
     <div className="summary-strip"><div><span>Horas alquiladas · {periodLabels[period]}</span><strong>{totals.hours.toLocaleString('es-AR', { maximumFractionDigits: 1 })} h</strong></div><div><span>Resultado de caja · {periodLabels[period]}</span><strong className={totals.collected - totals.spent >= 0 ? 'positive' : 'negative'}>{money(totals.collected - totals.spent)}</strong><small>Cobros reales menos gastos</small></div><div><span>Resultado devengado</span><strong>{money(totals.accrued - totals.spent)}</strong><small>Alquileres generados menos gastos</small></div></div>
