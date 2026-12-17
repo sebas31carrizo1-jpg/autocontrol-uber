@@ -373,3 +373,16 @@ textarea { resize:vertical; }
 .metric-grid:not(.three) .metric-card strong { color: #17283A !important; }
 .summary-strip { background: #EAF5FF !important; border-color: #C9E5F8 !important; }
 .summary-strip > div { background: #DCEFFF !important; border-radius: 10px; padding: 13px 16px !important; }
+
+.payment-breakdown{margin-top:16px;padding:18px;background:#eaf5ff;border:2px solid #c9e5f8;border-radius:18px}
+.payment-breakdown-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.payment-breakdown-heading h3{margin:0;font-size:16px;color:#1c293b}
+.payment-breakdown-heading span{font-size:12px;color:#75869c}
+.payment-breakdown-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.payment-method-card{padding:16px;border-radius:14px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.payment-method-card span{font-size:13px;color:#60738b}
+.payment-method-card strong{font-size:clamp(17px,2vw,22px);color:#1c293b}
+.payment-method-card.cash{background:#ddf5e5;border:1px solid #b7e8c7}
+.payment-method-card.transfer{background:#dcefff;border:1px solid #b8ddf5}
+.payment-method-card.other{background:#f0eaff;border:1px solid #d8c9fa}
+@media(max-width:640px){.payment-breakdown-grid{grid-template-columns:1fr}.payment-method-card{padding:14px}.payment-breakdown{padding:14px}}
