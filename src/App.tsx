@@ -116,7 +116,7 @@ export default function App() {
   const totalDebt = drivers.reduce((acc, driver) => {
     const due = rentals.filter(x => x.driver_id === driver.id).reduce((a, x) => a + Number(x.total_amount || 0), 0);
     const paid = payments.filter(x => x.driver_id === driver.id).reduce((a, x) => a + Number(x.amount || 0), 0);
-    return acc + due - paid;
+    return acc + Math.max(0, due - paid);
   }, 0);
 
   const handleLogin = async (event: FormEvent) => {
@@ -180,7 +180,7 @@ function Dashboard({ drivers, rentals, payments, expenses, totals, totalDebt, al
     const dp = allPayments.filter((x: Payment) => x.driver_id === d.id);
     const due = dr.reduce((a: number, x: Rental) => a + Number(x.total_amount || 0), 0);
     const paid = dp.reduce((a: number, x: Payment) => a + Number(x.amount || 0), 0);
-    return { ...d, hours: dr.reduce((a: number, x: Rental) => a + Number(x.hours || 0), 0), due, paid, debt: due - paid };
+    return { ...d, hours: dr.reduce((a: number, x: Rental) => a + Number(x.hours || 0), 0), due, paid, debt: Math.max(0, due - paid) };
   });
   const periodLabels: Record<Period, string> = { today: 'Hoy', week: 'Esta semana', month: 'Este mes', all: 'Todo' };
   return <><div className="welcome-row"><div><h2>Panel general</h2><p>Un vistazo a la actividad de tu vehículo.</p></div><div className="period-switch">{(['today','week','month','all'] as Period[]).map(p => <button key={p} className={period === p ? 'selected' : ''} onClick={() => setPeriod(p)}>{periodLabels[p]}</button>)}</div></div>
@@ -192,7 +192,7 @@ function Dashboard({ drivers, rentals, payments, expenses, totals, totalDebt, al
     </div>
     <div className="summary-strip"><div><span>Horas alquiladas · {periodLabels[period]}</span><strong>{totals.hours.toLocaleString('es-AR', { maximumFractionDigits: 1 })} h</strong></div><div><span>Resultado de caja · {periodLabels[period]}</span><strong className={totals.collected - totals.spent >= 0 ? 'positive' : 'negative'}>{money(totals.collected - totals.spent)}</strong><small>Cobros reales menos gastos</small></div><div><span>Resultado devengado</span><strong>{money(totals.accrued - totals.spent)}</strong><small>Alquileres generados menos gastos</small></div></div>
     <div className="section-heading"><div><h3>Rendimiento por conductor</h3><p>Saldo histórico de cada cuenta corriente.</p></div><button className="text-button" onClick={() => onNavigate('accounts')}>Ver cuentas <ChevronRight size={15}/></button></div>
-    <div className="driver-card-grid">{driverStats.length ? driverStats.map((d: any, i: number) => <div className="driver-summary-card" key={d.id}><div className="driver-card-top"><div className={`driver-avatar avatar-${i % 2}`}>{d.name.slice(0,1).toUpperCase()}</div><div className="driver-name"><b>{d.name}</b><span>Conductor activo</span></div><span className={`debt-pill ${d.debt > 0 ? 'owing' : 'clear'}`}>{d.debt > 0 ? 'Con deuda' : 'Al día'}</span></div><div className="driver-numbers"><div><span>Horas</span><b>{d.hours.toFixed(1)} h</b></div><div><span>Generado</span><b>{money(d.due)}</b></div><div><span>Pagado</span><b>{money(d.paid)}</b></div></div><div className="driver-balance"><span>Saldo pendiente</span><strong>{money(d.debt)}</strong></div></div>) : <EmptyState text="Todavía no hay conductores cargados." action="Agregar conductor" onClick={() => onNavigate('drivers')}/>}</div>
+    <div className="driver-card-grid">{driverStats.length ? driverStats.map((d: any, i: number) => <div className="driver-summary-card" key={d.id}><div className="driver-card-top"><div className={`driver-avatar avatar-${i % 2}`}>{d.name.slice(0,1).toUpperCase()}</div><div className="driver-name"><b>{d.name}</b><span>Conductor activo</span></div><span className={`debt-pill ${d.debt > 0 ? 'owing' : 'clear'}`}>{d.debt > 0 ? 'Con deuda' : 'Al día'}</span></div><div className="driver-numbers"><div><span>Horas</span><b>{d.hours.toFixed(1)} h</b></div><div><span>Ingreso generado</span><b>{money(d.due)}</b></div><div><span>Pagado</span><b>{money(d.paid)}</b></div></div><div className="driver-balance"><span>Deuda pendiente</span><strong>{money(d.debt)}</strong></div></div>) : <EmptyState text="Todavía no hay conductores cargados." action="Agregar conductor" onClick={() => onNavigate('drivers')}/>}</div>
     <div className="section-heading"><div><h3>Actividad reciente</h3><p>Últimos movimientos registrados.</p></div><button className="text-button" onClick={() => onNavigate('rentals')}>Ver registros <ChevronRight size={15}/></button></div>
     <div className="table-card"><RecentActivity rentals={rentals} payments={payments} expenses={expenses}/></div>
   </>;
@@ -232,7 +232,27 @@ function RentalsPage({ drivers, rentals, payments, settings, onRefresh, notify, 
   const hours = durationPreset ?? 0;
   const total = hours * Number(rate || 0);
   const incomeTotal = rentals.reduce((sum: number, rental: Rental) => sum + Number(rental.total_amount || 0), 0);
-  const editRental = async (r: Rental) => { const day=window.prompt('Día (AAAA-MM-DD)',r.started_at.slice(0,10)); if(day===null)return; const hours=Number(window.prompt('Horas (1 a 6)',String(r.hours))); const hourlyRate=Number(window.prompt('Tarifa por hora',String(r.hourly_rate))); if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(day)||!Number.isInteger(hours)||hours<1||hours>6||hourlyRate<=0){setError('Revisá el día, las horas y la tarifa.');return;} const start=new Date(day+'T00:00:00'); const end=new Date(start.getTime()+hours*3600000); const result=await supabase!.from('rentals').update({started_at:start.toISOString(),ended_at:end.toISOString(),hourly_rate:hourlyRate}).eq('id',r.id); if(result.error)setError(result.error.message);else{const linked=payments.find((p:Payment)=>p.notes?.includes(r.id));if(linked)await supabase!.from('payments').update({amount:hours*hourlyRate}).eq('id',linked.id);notify('Alquiler actualizado.');await onRefresh();} };
+  const editRental = async (r: Rental) => {
+    const day=window.prompt('Día (AAAA-MM-DD)',r.started_at.slice(0,10)); if(day===null)return;
+    const hours=Number(window.prompt('Horas (1 a 6)',String(r.hours)));
+    const hourlyRate=Number(window.prompt('Tarifa por hora',String(r.hourly_rate)));
+    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(day)||!Number.isInteger(hours)||hours<1||hours>6||hourlyRate<=0){setError('Revisá el día, las horas y la tarifa.');return;}
+    const amount=hours*hourlyRate;
+    const currentPayment=payments.find((p:Payment)=>p.notes?.includes(r.id));
+    const status=window.prompt('Estado: escribí PAGADO o DEUDA',currentPayment?'PAGADO':'DEUDA'); if(status===null)return;
+    const normalized=status.trim().toUpperCase();
+    if(!['PAGADO','DEUDA'].includes(normalized)){setError('Indicá PAGADO o DEUDA.');return;}
+    let method=currentPayment?.payment_method || 'Efectivo';
+    if(normalized==='PAGADO'){const chosen=window.prompt('Medio de pago: Efectivo, Transferencia, Mercado Pago, Tarjeta u Otro',method);if(chosen===null)return;method=chosen;}
+    const start=new Date(day+'T00:00:00'); const end=new Date(start.getTime()+hours*3600000);
+    const updated=await supabase!.from('rentals').update({started_at:start.toISOString(),ended_at:end.toISOString(),hourly_rate:hourlyRate}).eq('id',r.id);
+    if(updated.error){setError(updated.error.message);return;}
+    if(normalized==='PAGADO'){
+      if(currentPayment){const p=await supabase!.from('payments').update({amount, payment_method:method, paid_at:new Date().toISOString(), notes:'Alquiler '+r.id+' · Pago del día '+day}).eq('id',currentPayment.id);if(p.error){setError(p.error.message);return;}}
+      else {const p=await supabase!.from('payments').insert({driver_id:r.driver_id,amount,paid_at:new Date().toISOString(),payment_method:method,notes:'Alquiler '+r.id+' · Pago del día '+day});if(p.error){setError(p.error.message);return;}}
+    } else if(currentPayment){const p=await supabase!.from('payments').delete().eq('id',currentPayment.id);if(p.error){setError(p.error.message);return;}}
+    notify('Alquiler y estado de pago actualizados.'); await onRefresh();
+  };
   const deleteRental = async (r: Rental) => { if (!window.confirm('¿Eliminar este alquiler?')) return; const linked = payments.filter((p: Payment) => p.notes?.includes(r.id)); for (const p of linked) { const d = await supabase!.from('payments').delete().eq('id', p.id); if (d.error) { setError(d.error.message); return; } } const d = await supabase!.from('rentals').delete().eq('id', r.id); if (d.error) setError(d.error.message); else { notify('Alquiler eliminado.'); await onRefresh(); } };
   const addRental = async (e: FormEvent) => {
     e.preventDefault(); if (!supabase) return;
