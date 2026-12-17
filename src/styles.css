@@ -345,3 +345,31 @@ textarea { resize:vertical; }
   border-radius: 10px;
   padding: 13px 16px !important;
 }
+
+/* Colores de fondo fuertes y visibles en el resumen */
+.metric-grid:not(.three) .metric-card:nth-child(1),
+.metric-grid:not(.three) .metric-card:nth-child(2) {
+  background: #DDF5E5 !important;
+  border: 2px solid #A9DEBA !important;
+}
+.metric-grid:not(.three) .metric-card:nth-child(3) {
+  background: #FFE0E0 !important;
+  border: 2px solid #F4BABA !important;
+}
+.metric-grid:not(.three) .metric-card:nth-child(4) {
+  background: #DDF1FF !important;
+  border: 2px solid #B2DDF5 !important;
+}
+.metric-grid:not(.three) .metric-card:nth-child(1) .metric-icon,
+.metric-grid:not(.three) .metric-card:nth-child(2) .metric-icon {
+  background: #B7E9C6 !important; color: #126B39 !important;
+}
+.metric-grid:not(.three) .metric-card:nth-child(3) .metric-icon {
+  background: #FFC4C4 !important; color: #B51F2D !important;
+}
+.metric-grid:not(.three) .metric-card:nth-child(4) .metric-icon {
+  background: #B9E4FC !important; color: #145F91 !important;
+}
+.metric-grid:not(.three) .metric-card strong { color: #17283A !important; }
+.summary-strip { background: #EAF5FF !important; border-color: #C9E5F8 !important; }
+.summary-strip > div { background: #DCEFFF !important; border-radius: 10px; padding: 13px 16px !important; }
