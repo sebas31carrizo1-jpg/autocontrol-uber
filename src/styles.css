@@ -264,3 +264,21 @@ textarea { resize:vertical; }
   .auth-message h1 { font-size:34px; }
   .auth-form-side { padding:34px 22px; }
 }
+
+/* Detalles de listados y cuenta corriente */
+.list-card { background:#fff; border:1px solid var(--line); border-radius:13px; box-shadow:0 3px 12px #1c345008; }
+.status-tag { display:inline-flex; align-items:center; border-radius:20px; padding:5px 8px; font-size:9px; font-weight:800; white-space:nowrap; }
+.status-active { color:#16865f; background:#e8f7f0; }
+.status-off { color:#7e8998; background:#eff2f6; }
+.account-summary>div { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 16px; box-shadow:0 3px 12px #1c345008; }
+.account-summary>div span { display:block; color:#8491a3; font-size:10px; margin-bottom:6px; }
+.account-summary>div b { display:block; font:800 17px Manrope,sans-serif; color:#293b53; }
+.account-card-balance small { display:block; color:#8995a5; font-size:9px; margin-bottom:5px; }
+.account-lower { margin-top:20px; }
+.report-table { margin-top:16px; }
+@media (max-width:640px) {
+  .account-lower { margin-top:17px; }
+  .list-row { flex-wrap:wrap; }
+  .list-row .list-main { min-width:calc(100% - 60px); }
+  .list-row .status-tag { margin-left:46px; }
+}
