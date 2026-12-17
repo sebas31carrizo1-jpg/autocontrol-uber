@@ -307,3 +307,41 @@ textarea { resize:vertical; }
 .row-actions { display:flex; align-items:center; gap:6px; }
 .row-actions button { display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border:1px solid #dce4ef; border-radius:8px; background:#fff; color:#49617f; }
 .row-actions button:hover { background:#edf5ff; color:#245fc4; }
+
+
+/* COLORES DEL RESUMEN PRINCIPAL: aplicados a toda la tarjeta */
+.metric-grid:not(.three) .metric-card:nth-child(1),
+.metric-grid:not(.three) .metric-card:nth-child(2) {
+  background-color: #DDF5E5 !important;
+  border: 2px solid #B7E8C7 !important;
+}
+.metric-grid:not(.three) .metric-card:nth-child(3) {
+  background-color: #FFE0E0 !important;
+  border: 2px solid #FFC1C1 !important;
+}
+.metric-grid:not(.three) .metric-card:nth-child(4) {
+  background-color: #DDF1FF !important;
+  border: 2px solid #B8E2FA !important;
+}
+.metric-grid:not(.three) .metric-card:nth-child(1) .metric-icon,
+.metric-grid:not(.three) .metric-card:nth-child(2) .metric-icon {
+  background-color: #BDEBCB !important;
+  color: #147A43 !important;
+}
+.metric-grid:not(.three) .metric-card:nth-child(3) .metric-icon {
+  background-color: #FFCACA !important;
+  color: #C62835 !important;
+}
+.metric-grid:not(.three) .metric-card:nth-child(4) .metric-icon {
+  background-color: #BDE5FC !important;
+  color: #176FA8 !important;
+}
+.summary-strip {
+  background: #EAF5FF !important;
+  border: 2px solid #C9E6FA !important;
+}
+.summary-strip > div {
+  background: #DDF1FF !important;
+  border-radius: 10px;
+  padding: 13px 16px !important;
+}
