@@ -304,7 +304,7 @@ function ReportsPage({ drivers, rentals, payments, expenses }: any) {
   const spent = expenses.reduce((a:number,x:Expense)=>a+Number(x.amount||0),0);
   const csv = () => {
     const lines = [['Tipo','Fecha','Concepto','Conductor','Importe'], ...rentals.map((r:Rental)=>['Alquiler',r.started_at,'Alquiler por horas',drivers.find((d:Driver)=>d.id===r.driver_id)?.name || '',r.total_amount]), ...payments.map((p:Payment)=>['Pago',p.paid_at,p.payment_method,drivers.find((d:Driver)=>d.id===p.driver_id)?.name || '',p.amount]), ...expenses.map((e:Expense)=>['Gasto',e.incurred_at,e.description,e.category,e.amount])];
-    const csvText = lines.map(row => row.map(value => `"${String(value ?? '').replaceAll('"','""')}"`).join(';')).join('\n');
+    const csvText = lines.map(row => row.map((value: unknown) => `"${String(value ?? '').replaceAll('"','""')}"`).join(';')).join('\n');
     const url = URL.createObjectURL(new Blob(['\ufeff'+csvText], { type: 'text/csv;charset=utf-8;' }));
     const link = document.createElement('a'); link.href = url; link.download = 'autocontrol-informe.csv'; link.click(); URL.revokeObjectURL(url);
   };
