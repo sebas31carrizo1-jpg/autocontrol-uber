@@ -282,3 +282,16 @@ textarea { resize:vertical; }
   .list-row .list-main { min-width:calc(100% - 60px); }
   .list-row .status-tag { margin-left:46px; }
 }
+
+
+/* Registro diario: accesos rápidos de duración */
+.duration-picker { display:flex; flex-direction:column; gap:9px; }
+.duration-picker > span { color:#657388; font-size:10px; font-weight:700; }
+.duration-options { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:7px; }
+.duration-options button { min-height:40px; border:1px solid #dfe5ed; border-radius:8px; background:#fff; color:#53647d; font-size:12px; font-weight:800; }
+.duration-options button.selected { color:#2859b8; border-color:#7fa1e5; background:#edf3ff; box-shadow:0 0 0 2px #3e70d310; }
+.rental-income-grid { margin-bottom:18px; }
+@media (max-width:640px) {
+  .duration-options { gap:5px; }
+  .duration-options button { min-height:44px; padding:5px 2px; }
+}
