@@ -174,7 +174,7 @@ function SetupScreen() {
   return <div className="setup-screen"><div className="brand-mark"><Wrench/></div><span className="kicker">CONFIGURACIÓN PENDIENTE</span><h1>Conectemos AutoControl</h1><p>La aplicación ya está preparada. Falta cargar las variables de conexión de Supabase en el entorno de publicación para habilitar el acceso.</p><div className="setup-steps"><span>1</span><div><b>Conexión con Supabase</b><small>URL del proyecto y clave pública de cliente.</small></div></div><div className="setup-steps"><span>2</span><div><b>Acceso del administrador</b><small>La cuenta se habilitará de forma privada, sin registro público.</small></div></div></div>;
 }
 
-function Dashboard({ drivers, rentals, payments, expenses, totals, totalDebt, allRentals, allPayments, period, setPeriod, onNavigate }: any) {
+function Dashboard({ drivers, rentals, payments, expenses, totals, totalDebt, allRentals, allPayments, period, setPeriod, onNavigate }: { drivers: Driver[]; rentals: Rental[]; payments: Payment[]; expenses: Expense[]; totals: { accrued: number; collected: number; spent: number; hours: number }; totalDebt: number; allRentals: Rental[]; allPayments: Payment[]; period: Period; setPeriod: (value: Period) => void; onNavigate: (tab: Tab) => void }) {
   const driverStats = drivers.filter((d: Driver) => d.active).map((d: Driver) => {
     const dr = allRentals.filter((x: Rental) => x.driver_id === d.id);
     const dp = allPayments.filter((x: Payment) => x.driver_id === d.id);
